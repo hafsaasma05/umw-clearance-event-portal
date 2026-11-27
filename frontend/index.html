@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UMW Academic Clearance & Society Event Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #172554;
+      --accent: #0d9488;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef9c3;
+      --warn-text: #854d0e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header p { font-size: 0.85rem; opacity: 0.88; }
+    .container { max-width: 1120px; margin: 24px auto; padding: 0 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 14px; color: var(--primary-dark); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-top: 10px; margin-bottom: 4px; color: var(--text); }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+    button {
+      margin-top: 14px;
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: 0.15s ease;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: var(--accent); }
+    button.secondary:hover { background: #0f766e; }
+    button.outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    button.small { padding: 5px 10px; font-size: 0.8rem; margin-top: 0; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .PENDING, .UNMARKED { background: var(--warn-bg); color: var(--warn-text); }
+    .APPROVED, .COMPLETED, .PRESENT { background: var(--success-bg); color: var(--success-text); }
+    .REJECTED { background: var(--danger-bg); color: var(--danger-text); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 0.9rem; display: none; }
+    .alert.show { display: block; }
+    .alert.ok { background: var(--success-bg); color: var(--success-text); }
+    .alert.err { background: var(--danger-bg); color: var(--danger-text); }
+    .hidden { display: none !important; }
+    .qr-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; border: 1px dashed var(--border); border-radius: 10px; margin-top: 10px; background: #f8fafc; }
+    .user-pill { display: flex; align-items: center; gap: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>University of Mianwali — Clearance & Event Portal</h1>
+      <p>Academic Clearance, Dues Tracking & Society Event Passes</p>
+    </div>
+    <div id="sessionBar" class="user-pill hidden">
+      <span id="userInfoText"></span>
+      <button class="small outline" style="color:#fff;border-color:#fff;" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="alertBox" class="alert"></div>
+
+    <!-- AUTH SECTION -->
+    <div id="authSection" class="grid-2">
+      <div class="card">
+        <h2>Login</h2>
+        <form id="loginForm">
+          <label>Roll Number or Email</label>
+          <input type="text" id="loginIdentifier" placeholder="e.g. BSCS-22-01 or admin@umw.edu.pk" required />
+          <label>Password</label>
+          <input type="password" id="loginPassword" required />
+          <button type="submit">Sign In</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Create Account</h2>
+        <form id="registerForm">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="e.g. Hafsa Asma" required />
+          <label>Roll Number or Email</label>
+          <input type="text" id="regIdentifier" placeholder="e.g. BSCS-22-01" required />
+          <label>Password</label>
+          <input type="password" id="regPassword" minlength="4" required />
+          <label>Role</label>
+          <select id="regRole">
+            <option value="student">Student</option>
+            <option value="clearance_admin">Clearance Admin</option>
+            <option value="society_admin">Society Admin</option>
+            <option value="super_admin">Super Admin</option>
+          </select>
+          <label>Department (optional)</label>
+          <input type="text" id="regDept" placeholder="e.g. Computer Science" />
+          <button type="submit" class="secondary">Register</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- PORTAL SECTION -->
+    <div id="portalSection" class="hidden">
+      <!-- STUDENT CLEARANCE VIEW -->
+      <div id="studentClearanceCard" class="card hidden">
+        <h2>Academic Clearance Status & Dues <span id="finalClearanceBadge" class="badge PENDING">PENDING</span></h2>
+        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;">
+          Final clearance becomes <strong>COMPLETED</strong> once all mandatory departments are <strong>APPROVED</strong> and dues are <strong>0.00</strong>.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Department</th>
+              <th>Due Amount (PKR)</th>
+              <th>Status</th>
+              <th>Remarks</th>
+              <th>Submit Receipt / Pay Due</th>
+            </tr>
+          </thead>
+          <tbody id="clearanceTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- ADMIN CLEARANCE VIEW -->
+      <div id="adminClearanceCard" class="card hidden">
+        <h2>Clearance & Dues Verification Desk</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Department</th>
+              <th>Due (PKR)</th>
+              <th>Receipt</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminClearanceBody"></tbody>
+        </table>
+      </div>
+
+      <!-- SOCIETY ADMIN: CREATE EVENT -->
+      <div id="createEventCard" class="card hidden">
+        <h2>Create New Society Event</h2>
+        <form id="createEventForm" class="grid-2">
+          <div>
+            <label>Event Title</label>
+            <input type="text" id="evTitle" required />
+            <label>Venue</label>
+            <input type="text" id="evVenue" required />
+            <label>Event Date & Time</label>
+            <input type="datetime-local" id="evDate" required />
+          </div>
+          <div>
+            <label>Seat Limit</label>
+            <input type="number" id="evSeats" value="100" min="1" required />
+            <label>Fee Amount (PKR)</label>
+            <input type="number" id="evFee" value="0" min="0" step="0.01" />
+            <label>Description</label>
+            <input type="text" id="evDesc" placeholder="Short details..." />
+          </div>
+          <div>
+            <button type="submit" class="secondary">Publish Event</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- EVENTS & QR PASSES -->
+      <div class="grid-2">
+        <div class="card">
+          <h2>Upcoming Society Events</h2>
+          <div id="eventsList"></div>
+        </div>
+
+        <div class="card">
+          <h2>My Event Pass & QR Code</h2>
+          <div id="myPassesList"></div>
+          <div id="qrPreviewContainer" class="qr-box hidden">
+            <div id="qrcode"></div>
+            <small id="qrHashText" style="word-break:break-all;color:var(--muted);"></small>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOCIETY / SUPER ADMIN ATTENDANCE CHECK -->
+      <div id="attendanceCard" class="card hidden">
+        <h2>Event Pass Verification & Attendance</h2>
+        <form id="verifyPassForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;">
+          <div style="flex:1;min-width:240px;">
+            <label>QR Pass Hash</label>
+            <input type="text" id="verifyHashInput" placeholder="Paste or scan pass hash..." required />
+          </div>
+          <button type="submit" class="secondary">Mark Present</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:5000/api';
+    let token = localStorage.getItem('umw_token') || '';
+    let currentUser = JSON.parse(localStorage.getItem('umw_user') || 'null');
+
+    function showAlert(msg, type = 'ok') {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg;
+      box.className = `alert show ${type}`;
+      setTimeout(() => box.classList.remove('show'), 4000);
+    }
+
+    function authHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      };
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roll_or_email: document.getElementById('loginIdentifier').value.trim(),
+          password: document.getElementById('loginPassword').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || 'Login failed', 'err');
+      token = data.token;
+      currentUser = data.user;
+      localStorage.setItem('umw_token', token);
+      localStorage.setItem('umw_user', JSON.stringify(currentUser));
+      showAlert(`Welcome, ${currentUser.full_name}!`);
+      initPortal();
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch(`${API}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          full_name: document.getElementById('regName').value.trim(),
+          roll_or_email: document.getElementById('regIdentifier').value.trim(),
+          password: document.getElementById('regPassword').value,
+          role: document.getElementById('regRole').value,
+          department_name: document.getElementById('regDept').value.trim() || null
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || 'Registration failed', 'err');
+      showAlert('Account created! Please sign in on the left.');
+      e.target.reset();
+    });
+
+    function logout() {
+      localStorage.removeItem('umw_token');
+      localStorage.removeItem('umw_user');
+      token = '';
+      currentUser = null;
+      document.getElementById('portalSection').classList.add('hidden');
+      document.getElementById('sessionBar').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+    }
+
+    async function initPortal() {
+      if (!token || !currentUser) return;
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('portalSection').classList.remove('hidden');
+      document.getElementById('sessionBar').classList.remove('hidden');
+      document.getElementById('userInfoText').textContent = `${currentUser.full_name} (${currentUser.role})`;
+
+      const isStudent = currentUser.role === 'student';
+      const isClearanceAdmin = ['clearance_admin', 'super_admin'].includes(currentUser.role);
+      const isSocietyAdmin = ['society_admin', 'super_admin'].includes(currentUser.role);
+
+      document.getElementById('studentClearanceCard').classList.toggle('hidden', !isStudent);
+      document.getElementById('adminClearanceCard').classList.toggle('hidden', !isClearanceAdmin);
+      document.getElementById('createEventCard').classList.toggle('hidden', !isSocietyAdmin);
+      document.getElementById('attendanceCard').classList.toggle('hidden', !isSocietyAdmin);
+
+      await Promise.all([
+        loadEvents(),
+        loadMyPasses(),
+        isStudent ? loadStudentClearance() : Promise.resolve(),
+        isClearanceAdmin ? loadAdminClearance() : Promise.resolve()
+      ]);
+    }
+
+    async function loadStudentClearance() {
+      const res = await fetch(`${API}/clearance/me`, { headers: authHeaders() });
+      if (!res.ok) return;
+      const data = await res.json();
+      const badge = document.getElementById('finalClearanceBadge');
+      badge.textContent = data.final_clearance;
+      badge.className = `badge ${data.final_clearance}`;
+
+      const tbody = document.getElementById('clearanceTableBody');
+      tbody.innerHTML = data.records.map(r => `
+        <tr>
+          <td><strong>${r.department_name}</strong></td>
+          <td>${Number(r.due_amount).toFixed(2)}</td>
+          <td><span class="badge ${r.status}">${r.status}</span></td>
+          <td>${r.remarks || '-'}</td>
+          <td>
+            <input type="text" id="rec-${r.id}" placeholder="Receipt ref / note" style="width:140px;display:inline-block;padding:5px 8px;" />
+            <button class="small secondary" onclick="submitReceipt(${r.id})">Submit</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function submitReceipt(recordId) {
+      const receipt_ref = document.getElementById(`rec-${recordId}`).value.trim();
+      const res = await fetch(`${API}/clearance/${recordId}/receipt`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ receipt_ref: receipt_ref || 'Uploaded via Portal' })
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || 'Failed to submit', 'err');
+      showAlert('Receipt submitted for verification.');
+      loadStudentClearance();
+    }
+
+    async function loadAdminClearance() {
+      const res = await fetch(`${API}/clearance/all`, { headers: authHeaders() });
+      if (!res.ok) return;
+      const rows = await res.json();
+      const tbody = document.getElementById('adminClearanceBody');
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.student_name} (${r.roll_or_email})</td>
+          <td>${r.department_name}</td>
+          <td>${Number(r.due_amount).toFixed(2)}</td>
+          <td>${r.receipt_path || '-'}</td>
+          <td><span class="badge ${r.status}">${r.status}</span></td>
+          <td>
+            <button class="small secondary" onclick="decideClearance(${r.id}, 'APPROVED')">Approve</button>
+            <button class="small" style="background:#dc2626;" onclick="decideClearance(${r.id}, 'REJECTED')">Reject</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function decideClearance(recordId, status) {
+      const res = await fetch(`${API}/clearance/${recordId}/decision`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ status, remarks: status === 'APPROVED' ? 'Cleared' : 'Pending dues or invalid receipt' })
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || 'Action failed', 'err');
+      showAlert(`Marked ${status}`);
+      loadAdminClearance();
+    }
+
+    document.getElementById('createEventForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch(`${API}/events`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          title: document.getElementById('evTitle').value.trim(),
+          venue: document.getElementById('evVenue').value.trim(),
+          event_date: document.getElementById('evDate').value,
+          seat_limit: Number(document.getElementById('evSeats').value),
+          fee_amount: Number(document.getElementById('evFee').value),
+          description: document.getElementById('evDesc').value.trim()
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || 'Could not create event', 'err');
+      showAlert('Event created!');
+      e.target.reset();
+      loadEvents();
+    });
+
+    async function loadEvents() {
+      const res = await fetch(`${API}/events`);
+      const events = await res.json();
+      const box = document.getElementById('eventsList');
+      if (!events.length) {
+        box.innerHTML = '<p style="color:var(--muted);">No events scheduled yet.</p>';
+        return;
+      }
+      box.innerHTML = events.map(ev => `
+        <div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
+          <strong>${ev.title}</strong> — <span style="color:var(--muted);">${ev.venue}</span><br/>
+          <small>Date: ${new Date(ev.event_date).toLocaleString()} | Seats: ${ev.seat_limit} | Fee: PKR ${Number(ev.fee_amount).toFixed(2)}</small><br/>
+          ${currentUser && currentUser.role === 'student'
+            ? `<button class="small secondary" style="margin-top:8px;" onclick="getPass(${ev.id})">Get Event Pass</button>`
+            : ''}
+        </div>
+      `).join('');
+    }
+
+    async function getPass(eventId) {
+      const res = await fetch(`${API}/events/${eventId}/pass`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ student_id: currentUser.id })
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || 'Could not generate pass', 'err');
+      showAlert('Event pass generated!');
+      loadMyPasses();
+      renderQR(data.qr_hash);
+    }
+
+    async function loadMyPasses() {
+      if (!currentUser) return;
+      const res = await fetch(`${API}/passes/me`, { headers: authHeaders() });
+      if (!res.ok) return;
+      const passes = await res.json();
+      const box = document.getElementById('myPassesList');
+      if (!passes.length) {
+        box.innerHTML = '<p style="color:var(--muted);">No passes generated yet.</p>';
+        return;
+      }
+      box.innerHTML = passes.map(p => `
+        <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <strong>${p.event_title}</strong><br/>
+            <span class="badge ${p.attendance_status}">${p.attendance_status}</span>
+          </div>
+          <button class="small outline" onclick="renderQR('${p.qr_hash}')">Show QR</button>
+        </div>
+      `).join('');
+    }
+
+    function renderQR(hash) {
+      const container = document.getElementById('qrPreviewContainer');
+      const qrDiv = document.getElementById('qrcode');
+      qrDiv.innerHTML = '';
+      new QRCode(qrDiv, { text: hash, width: 150, height: 150 });
+      document.getElementById('qrHashText').textContent = hash;
+      container.classList.remove('hidden');
+    }
+
+    document.getElementById('verifyPassForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const qr_hash = document.getElementById('verifyHashInput').value.trim();
+      const res = await fetch(`${API}/passes/verify`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ qr_hash })
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || 'Verification failed', 'err');
+      showAlert(`Attendance marked PRESENT for ${data.student_name || 'Student'}!`);
+      e.target.reset();
+    });
+
+    initPortal();
+  </script>
+</body>
+</html>
