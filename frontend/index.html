@@ -7,12 +7,12 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --primary: #1e3a8a;
-      --primary-dark: #172554;
-      --accent: #0d9488;
-      --bg: #f1f5f9;
+      --primary: #162c5a;
+      --primary-dark: #0f1f42;
+      --accent: #0f766e;
+      --bg: #f4f6f9;
       --card: #ffffff;
-      --text: #0f172a;
+      --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
       --success-bg: #dcfce7;
@@ -23,20 +23,43 @@
       --danger-text: #991b1b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    body { background: var(--bg); color: var(--text); line-height: 1.55; }
     header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
-      padding: 18px 28px;
+      padding: 16px 28px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      gap: 14px;
+      box-shadow: 0 4px 14px rgba(15, 31, 66, 0.14);
+      border-bottom: 3px solid rgba(255, 255, 255, 0.14);
     }
-    header h1 { font-size: 1.25rem; font-weight: 700; }
-    header p { font-size: 0.85rem; opacity: 0.88; }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo-frame {
+      width: 58px;
+      height: 58px;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+      flex-shrink: 0;
+    }
+    .logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.2px; }
+    header p { font-size: 0.85rem; opacity: 0.9; margin-top: 2px; }
     .container { max-width: 1120px; margin: 24px auto; padding: 0 18px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
     .card {
@@ -44,20 +67,30 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      box-shadow: 0 4px 16px rgba(22, 44, 90, 0.05);
       margin-bottom: 20px;
     }
-    .card h2 { font-size: 1.1rem; margin-bottom: 14px; color: var(--primary-dark); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 14px;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
     label { display: block; font-size: 0.85rem; font-weight: 600; margin-top: 10px; margin-bottom: 4px; color: var(--text); }
     input, select, textarea {
       width: 100%;
       padding: 9px 12px;
-      border: 1px solid var(--border);
+      border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 0.92rem;
       background: #fff;
+      color: var(--text);
     }
-    input:focus, select:focus, textarea:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(22, 44, 90, 0.22);
+      border-color: var(--primary);
+    }
     button {
       margin-top: 14px;
       padding: 9px 16px;
@@ -72,7 +105,7 @@
     }
     button:hover { background: var(--primary-dark); }
     button.secondary { background: var(--accent); }
-    button.secondary:hover { background: #0f766e; }
+    button.secondary:hover { background: #115e59; }
     button.outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
     button.small { padding: 5px 10px; font-size: 0.8rem; margin-top: 0; }
     .badge {
@@ -93,15 +126,46 @@
     .alert.ok { background: var(--success-bg); color: var(--success-text); }
     .alert.err { background: var(--danger-bg); color: var(--danger-text); }
     .hidden { display: none !important; }
-    .qr-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px; border: 1px dashed var(--border); border-radius: 10px; margin-top: 10px; background: #f8fafc; }
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      margin-top: 10px;
+      background: #f8fafc;
+    }
     .user-pill { display: flex; align-items: center; gap: 10px; }
+    .event-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+    .event-banner {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: block;
+      background: #e2e8f0;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>University of Mianwali — Clearance & Event Portal</h1>
-      <p>Academic Clearance, Dues Tracking & Society Event Passes</p>
+    <div class="brand-wrap">
+      <div class="logo-frame">
+        <img src="images/UMW logo.webp" alt="University of Mianwali Logo" />
+      </div>
+      <div>
+        <h1>University of Mianwali — Clearance & Event Portal</h1>
+        <p>Academic Clearance, Dues Tracking & Society Event Passes</p>
+      </div>
     </div>
     <div id="sessionBar" class="user-pill hidden">
       <span id="userInfoText"></span>
@@ -205,6 +269,8 @@
             <input type="number" id="evSeats" value="100" min="1" required />
             <label>Fee Amount (PKR)</label>
             <input type="number" id="evFee" value="0" min="0" step="0.01" />
+            <label>Event Image Path / URL (optional)</label>
+            <input type="text" id="evImage" placeholder="e.g. images/seminar.jpg or leave blank" />
             <label>Description</label>
             <input type="text" id="evDesc" placeholder="Short details..." />
           </div>
@@ -262,6 +328,25 @@
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`
       };
+    }
+
+    function escapeHtml(value = '') {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getDefaultEventBanner(title = 'UMW Society Event') {
+      const safeLabel = encodeURIComponent(String(title || 'UMW Society Event').slice(0, 36));
+      return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='220'><rect width='100%25' height='100%25' fill='%23162c5a'/><rect x='16' y='16' width='608' height='188' rx='10' fill='none' stroke='%23ffffff' stroke-opacity='0.22' stroke-width='2'/><text x='50%25' y='45%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='Segoe UI,Arial,sans-serif' font-size='22' font-weight='600'>${safeLabel}</text><text x='50%25' y='64%25' dominant-baseline='middle' text-anchor='middle' fill='%23cbd5e1' font-family='Segoe UI,Arial,sans-serif' font-size='14'>University of Mianwali</text></svg>`;
+    }
+
+    function resolveEventImage(ev) {
+      const customImg = (ev.image_url || ev.image || '').trim();
+      if (customImg) return customImg;
+      return getDefaultEventBanner(ev.title);
     }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -348,10 +433,10 @@
       const tbody = document.getElementById('clearanceTableBody');
       tbody.innerHTML = data.records.map(r => `
         <tr>
-          <td><strong>${r.department_name}</strong></td>
+          <td><strong>${escapeHtml(r.department_name)}</strong></td>
           <td>${Number(r.due_amount).toFixed(2)}</td>
           <td><span class="badge ${r.status}">${r.status}</span></td>
-          <td>${r.remarks || '-'}</td>
+          <td>${escapeHtml(r.remarks || '-')}</td>
           <td>
             <input type="text" id="rec-${r.id}" placeholder="Receipt ref / note" style="width:140px;display:inline-block;padding:5px 8px;" />
             <button class="small secondary" onclick="submitReceipt(${r.id})">Submit</button>
@@ -380,10 +465,10 @@
       const tbody = document.getElementById('adminClearanceBody');
       tbody.innerHTML = rows.map(r => `
         <tr>
-          <td>${r.student_name} (${r.roll_or_email})</td>
-          <td>${r.department_name}</td>
+          <td>${escapeHtml(r.student_name)} (${escapeHtml(r.roll_or_email)})</td>
+          <td>${escapeHtml(r.department_name)}</td>
           <td>${Number(r.due_amount).toFixed(2)}</td>
-          <td>${r.receipt_path || '-'}</td>
+          <td>${escapeHtml(r.receipt_path || '-')}</td>
           <td><span class="badge ${r.status}">${r.status}</span></td>
           <td>
             <button class="small secondary" onclick="decideClearance(${r.id}, 'APPROVED')">Approve</button>
@@ -407,6 +492,7 @@
 
     document.getElementById('createEventForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const customImage = document.getElementById('evImage').value.trim();
       const res = await fetch(`${API}/events`, {
         method: 'POST',
         headers: authHeaders(),
@@ -416,6 +502,7 @@
           event_date: document.getElementById('evDate').value,
           seat_limit: Number(document.getElementById('evSeats').value),
           fee_amount: Number(document.getElementById('evFee').value),
+          image_url: customImage || null,
           description: document.getElementById('evDesc').value.trim()
         })
       });
@@ -434,15 +521,21 @@
         box.innerHTML = '<p style="color:var(--muted);">No events scheduled yet.</p>';
         return;
       }
-      box.innerHTML = events.map(ev => `
-        <div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
-          <strong>${ev.title}</strong> — <span style="color:var(--muted);">${ev.venue}</span><br/>
-          <small>Date: ${new Date(ev.event_date).toLocaleString()} | Seats: ${ev.seat_limit} | Fee: PKR ${Number(ev.fee_amount).toFixed(2)}</small><br/>
-          ${currentUser && currentUser.role === 'student'
-            ? `<button class="small secondary" style="margin-top:8px;" onclick="getPass(${ev.id})">Get Event Pass</button>`
-            : ''}
-        </div>
-      `).join('');
+      box.innerHTML = events.map(ev => {
+        const imgSrc = escapeHtml(resolveEventImage(ev));
+        const fallbackSrc = escapeHtml(getDefaultEventBanner(ev.title));
+        return `
+          <div class="event-card">
+            <img src="${imgSrc}" alt="${escapeHtml(ev.title || 'Event')}" class="event-banner" onerror="this.onerror=null;this.src='${fallbackSrc}';" />
+            <strong>${escapeHtml(ev.title)}</strong> — <span style="color:var(--muted);">${escapeHtml(ev.venue)}</span><br/>
+            <small>Date: ${new Date(ev.event_date).toLocaleString()} | Seats: ${ev.seat_limit} | Fee: PKR ${Number(ev.fee_amount).toFixed(2)}</small>
+            ${ev.description ? `<p style="font-size:0.86rem;color:var(--muted);margin-top:6px;">${escapeHtml(ev.description)}</p>` : ''}
+            ${currentUser && currentUser.role === 'student'
+              ? `<button class="small secondary" style="margin-top:10px;" onclick="getPass(${ev.id})">Get Event Pass</button>`
+              : ''}
+          </div>
+        `;
+      }).join('');
     }
 
     async function getPass(eventId) {
@@ -471,10 +564,10 @@
       box.innerHTML = passes.map(p => `
         <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <div>
-            <strong>${p.event_title}</strong><br/>
+            <strong>${escapeHtml(p.event_title)}</strong><br/>
             <span class="badge ${p.attendance_status}">${p.attendance_status}</span>
           </div>
-          <button class="small outline" onclick="renderQR('${p.qr_hash}')">Show QR</button>
+          <button class="small outline" onclick="renderQR('${escapeHtml(p.qr_hash)}')">Show QR</button>
         </div>
       `).join('');
     }
